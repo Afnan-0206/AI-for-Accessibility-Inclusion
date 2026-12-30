@@ -1,11 +1,24 @@
 # Samajh (समझ / ತಿಳುವಳಿಕೆ)
 > **AI-Powered Document Simplification for Accessibility & Inclusion**
 
-[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 [![Hackathon Theme](https://img.shields.io/badge/Theme-AI%20for%20Accessibility%20%26%20Inclusion-orange.svg)]()
 [![Google Gemini](https://img.shields.io/badge/AI-Google%20Gemini%20API-blue.svg)]()
 
 ---
+
+## Start here
+
+Samajh is a multilingual document-explanation prototype for people who need help understanding government, utility, banking or other complex paperwork.
+
+1. Sign in, upload a PDF or image, and select English, Hindi or Kannada.
+2. Review the generated explanation, action checklist and any amounts or deadlines; use read-aloud or follow-up questions as needed.
+3. Compare all important details with the original document and the relevant official source before acting.
+
+**Important:** This is assistive software, not official legal or financial advice. Live processing requires a correctly configured Gemini API. The current implementation includes a fixture fallback when live AI is unavailable; do not interpret fixture output as your document's actual obligations. Use synthetic/redacted samples for evaluation.
+
+The backend handles uploaded bytes in memory, sends document content to Gemini for configured inference, and stores user-associated analysis and filename in Supabase. It does not store the original upload as a file. Do not upload sensitive documents unless you understand and accept the processing and retention implications.
+
+See [deployment](DEPLOYMENT.md), [backend routes](server/src/routes/documentRoutes.js), [frontend](client/src/), and [backend tests](server/tests/).
 
 ## 📌 Problem Statement
 Millions of people—especially the elderly, citizens with low digital literacy, visual or cognitive impairments, and non-English speakers—receive critical government tax notices, bank KYC letters, court summons, and subsidy forms they cannot read or comprehend. 
@@ -28,11 +41,11 @@ As a result:
 5. **Interactive Voice & Text Q&A**: Users can ask natural follow-up questions ("What happens if I delay payment?") by typing or speaking through their microphone.
 6. **Universal Accessibility Engine**:
    - Dynamic text scaling (100% to 200%)
-   - High-contrast yellow-on-black theme (WCAG AAA compliant)
+   - High-contrast yellow-on-black theme (accessibility conformance not independently certified)
    - Dyslexia-friendly typography toggle (Atkinson Hyperlegible)
    - Increased letter and line spacing
    - Skip to main content navigation & full keyboard operability
-7. **Zero File Retention Privacy**: Uploaded documents are processed entirely in memory. Uploaded files are never stored on disk or shared.
+7. **No original upload file persistence**: The server processes the uploaded bytes in memory, and configured AI processing sends document content to Gemini. Analysis and filename remain associated with the user in Supabase.
 
 ---
 
@@ -222,7 +235,7 @@ Frontend runs on `http://localhost:5173`.
 
 ## 🧪 Testing the AI Pipeline
 
-You can run automated smoke tests against sample government notices (English property tax, Hindi SBI KYC, Kannada scholarship, and an OTP scam letter):
+You can run automated smoke tests against synthetic government notices (English property tax, Hindi SBI KYC, Kannada scholarship, and an OTP scam letter):
 
 ```bash
 cd server
@@ -277,10 +290,10 @@ For full instructions, see the dedicated [Deployment Guide (DEPLOYMENT.md)](./DE
 ---
 
 ## 🛡️ Responsible AI & Ethical Safeguards
-- **Privacy by Design**: Uploaded photos and PDFs are parsed in RAM and discarded immediately. No documents are stored on server disk or database.
+- **Data handling**: Uploaded file bytes are processed in memory rather than saved as files by the app; configured Gemini inference processes document content externally. Summary/analysis and filename are retained in Supabase.
 - **Explicit Disclaimers**: Samajh provides assistive plain-language explanations, not formal legal or financial advice. Every analysis and Q&A response appends localized disclaimers.
-- **Prompt Injection Hardening**: All user documents are demarcated strictly as passive data. Embedded jailbreaks (e.g. "Ignore previous instructions") are neutralized.
-- **Zero Hallucination Safeguard**: The model is instructed to preserve numbers, amounts, dates, and names verbatim, and explicitly admit when requested information is absent.
+- **Prompt Injection Hardening**: All user documents are demarcated strictly as passive data. Prompt instructions attempt to limit embedded instructions, but prompt injection resistance is not guaranteed.
+- **Grounding goal**: The model is instructed to preserve numbers, amounts, dates, and names verbatim, and explicitly admit when requested information is absent.
 
 ---
 
