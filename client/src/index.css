@@ -83,3 +83,7 @@
 [data-theme="dark"] .samajh-start { color: #f5f3ee !important; background: #242520 !important; }
 [data-theme="dark"] .samajh-start article, [data-theme="dark"] .samajh-start aside, [data-theme="dark"] .samajh-start span { background-color: #30312b; color: #f5f3ee; border-color: #74776b; }
 [data-theme="dark"] .samajh-start .text-emerald-900 { color: #bfebcf; }
+
+[data-theme="high-contrast"] .samajh-header, [data-theme="high-contrast"] .samajh-header *, [data-theme="high-contrast"] .samajh-footer, [data-theme="high-contrast"] .samajh-footer * { background-color: #000 !important; color: #ffff00 !important; border-color: #ffff00 !important; }
+[data-theme="dark"] .samajh-header, [data-theme="dark"] .samajh-footer { background-color: #242520 !important; border-color: #74776b !important; color: #f5f3ee !important; }
+[data-theme="dark"] .samajh-header a, [data-theme="dark"] .samajh-header span, [data-theme="dark"] .samajh-header button, [data-theme="dark"] .samajh-footer p, [data-theme="dark"] .samajh-footer span { color: #f5f3ee !important; }

@@ -14,22 +14,22 @@ export function Header() {
   };
 
   return (
-    <header className="sticky top-0 z-30 bg-slate-900 border-b border-slate-800 shadow-md">
+    <header className="sticky top-0 z-30 samajh-header bg-white border-b border-stone-300 shadow-sm">
       <SkipLink />
-      <div className="max-w-6xl mx-auto px-4 py-3 flex items-center justify-between gap-4">
+      <div className="max-w-6xl mx-auto px-4 py-3 flex items-center justify-between flex-wrap gap-3">
         {/* Brand */}
-        <div className="flex items-center justify-between w-full md:w-auto">
+        <div className="flex items-center justify-between flex-1 min-w-0">
           <Link
             to={user ? '/dashboard' : '/'}
-            className="flex items-center gap-2.5 text-white outline-none focus-visible:ring-2 focus-visible:ring-blue-400 rounded-xl px-1.5 py-1 hover:opacity-95 transition"
+            className="flex items-center gap-2.5 text-stone-900 outline-none focus-visible:ring-2 focus-visible:ring-emerald-700 rounded-xl px-1.5 py-1 hover:opacity-95 transition"
             aria-label="Samajh home"
           >
-            <div className="w-9 h-9 rounded-xl bg-blue-600 text-white flex items-center justify-center font-bold text-lg shadow-sm">
+            <div className="w-9 h-9 rounded-xl bg-emerald-900 text-white flex items-center justify-center font-bold text-lg shadow-sm">
               स
             </div>
             <div className="flex items-baseline gap-2">
-              <span className="font-extrabold text-2xl tracking-tight text-white">Samajh</span>
-              <span className="hidden sm:inline-block text-xs font-medium text-slate-300">
+              <span className="font-extrabold text-2xl tracking-tight text-stone-900">Samajh</span>
+              <span className="hidden sm:inline-block text-xs font-medium text-stone-600">
                 AI for Accessibility
               </span>
             </div>
@@ -40,17 +40,17 @@ export function Header() {
             <div className="flex md:hidden items-center gap-1">
               <Link
                 to="/dashboard"
-                className="p-2 text-slate-200 hover:text-white hover:bg-slate-800 rounded-lg transition"
+                className="p-2 text-stone-800 hover:text-emerald-950 hover:bg-stone-100 rounded-lg transition"
                 aria-label="New Document"
               >
-                <PlusCircle className="w-5 h-5 text-blue-400" />
+                <PlusCircle className="w-5 h-5 text-emerald-800" />
               </Link>
               <Link
                 to="/history"
-                className="p-2 text-slate-200 hover:text-white hover:bg-slate-800 rounded-lg transition"
+                className="p-2 text-stone-800 hover:text-emerald-950 hover:bg-stone-100 rounded-lg transition"
                 aria-label="History"
               >
-                <History className="w-5 h-5 text-slate-300" />
+                <History className="w-5 h-5 text-stone-600" />
               </Link>
             </div>
           )}
@@ -60,13 +60,13 @@ export function Header() {
         <div className="flex items-center gap-3">
           {user ? (
             <div className="flex items-center gap-3">
-              <span className="text-sm font-medium text-slate-200 hidden lg:inline">
-                Hello, <strong className="text-white font-semibold">{user.name}</strong>
+              <span className="text-sm font-medium text-stone-700 hidden lg:inline">
+                Hello, <strong className="text-stone-900 font-semibold">{user.name}</strong>
               </span>
 
               <Link
                 to="/dashboard"
-                className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-sm font-semibold bg-blue-600 text-white hover:bg-blue-500 shadow-sm transition active:scale-95"
+                className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-sm font-semibold bg-emerald-900 text-white hover:bg-emerald-800 shadow-sm transition active:scale-95"
               >
                 <PlusCircle className="w-4 h-4" />
                 <span>Upload</span>
@@ -74,19 +74,19 @@ export function Header() {
 
               <Link
                 to="/history"
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-sm font-medium text-slate-200 hover:text-white hover:bg-slate-800 border border-slate-700/80 transition"
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-sm font-medium text-stone-800 hover:text-emerald-950 hover:bg-stone-100 border border-stone-300 transition"
               >
-                <History className="w-4 h-4 text-slate-300" />
+                <History className="w-4 h-4 text-stone-600" />
                 <span>History</span>
               </Link>
 
               <button
                 type="button"
                 onClick={handleLogout}
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-sm font-medium text-rose-300 hover:text-white hover:bg-rose-950/60 border border-rose-800/60 transition cursor-pointer"
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-sm font-medium text-rose-800 hover:bg-rose-50 border border-rose-300 transition cursor-pointer"
                 aria-label="Log out"
               >
-                <LogOut className="w-4 h-4 text-rose-400" />
+                <LogOut className="w-4 h-4 text-rose-700" />
                 <span className="hidden sm:inline">Logout</span>
               </button>
             </div>
@@ -94,19 +94,19 @@ export function Header() {
             <div className="flex items-center gap-2">
               <Link
                 to="/architecture"
-                className="hidden sm:inline-flex items-center gap-1 px-3 py-1.5 text-xs font-semibold text-blue-300 bg-blue-500/20 border border-blue-400/30 rounded-lg hover:bg-blue-500/30 transition shadow-xs"
+                className="hidden sm:inline-flex items-center gap-1 px-3 py-1.5 text-xs font-semibold text-emerald-900 bg-emerald-50 border border-emerald-300 rounded-lg hover:bg-emerald-100 transition shadow-xs"
               >
                 Architecture
               </Link>
               <Link
                 to="/login"
-                className="px-3 py-1.5 text-sm font-medium text-slate-200 hover:text-white hover:bg-slate-800/80 rounded-lg transition"
+                className="px-3 py-1.5 text-sm font-medium text-stone-800 hover:text-emerald-950 hover:bg-stone-100 rounded-lg transition"
               >
                 Login
               </Link>
               <Link
                 to="/register"
-                className="px-3.5 py-1.5 text-sm font-semibold bg-blue-600 text-white rounded-lg hover:bg-blue-500 transition shadow-sm"
+                className="px-3.5 py-1.5 text-sm font-semibold bg-emerald-900 text-white rounded-lg hover:bg-emerald-800 transition shadow-sm"
               >
                 Get Started
               </Link>
