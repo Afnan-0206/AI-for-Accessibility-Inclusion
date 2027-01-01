@@ -4,6 +4,8 @@ const { z } = require('zod');
 // Tests may explicitly inject a synthetic service. Production never falls back to examples.
 let injectedService = null;
 let aiServiceInstance = null;
+const importAiService = () => import('./ai/aiService.js');
+let serviceLoader = importAiService;
 const messages = {
   en: 'Document analysis is unavailable. Please try again later. No result was saved.',
   hi: 'दस्तावेज़ का विश्लेषण उपलब्ध नहीं है। कृपया बाद में पुनः प्रयास करें। कोई परिणाम सहेजा नहीं गया।',
@@ -33,7 +35,7 @@ const loadAiService = async () => {
   if (injectedService) return injectedService;
   if (!process.env.GEMINI_API_KEY?.trim()) throw new Error('AI is unconfigured');
   if (!aiServiceInstance) {
-    const mod = await import('./ai/aiService.js');
+    const mod = await serviceLoader();
     if (typeof mod.analyzeDocument !== 'function' || typeof mod.answerQuestion !== 'function') {
       throw new Error('AI service is unavailable');
     }
@@ -46,6 +48,14 @@ const setAiService = (customService) => {
   if (process.env.NODE_ENV !== 'test') throw new Error('AI injection is test-only');
   injectedService = customService;
   aiServiceInstance = null;
+  serviceLoader = importAiService;
+};
+
+const setAiServiceLoader = (customLoader) => {
+  if (process.env.NODE_ENV !== 'test') throw new Error('AI injection is test-only');
+  injectedService = null;
+  aiServiceInstance = null;
+  serviceLoader = customLoader;
 };
 
 const analyzeDocument = async ({ buffer, mimeType, language }) => {
@@ -115,6 +125,7 @@ module.exports = {
   analyzeDocument,
   answerQuestion,
   setAiService,
+  setAiServiceLoader,
   createAndAnalyzeDocument,
   getUserDocuments,
   getUserDocumentById,

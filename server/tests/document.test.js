@@ -7,7 +7,7 @@ process.env.JWT_SECRET = 'test_secret_key_samajh_backend_12345';
 
 const { mockSupabaseClient } = require('./testHelper');
 const app = require('../src/index');
-const { setAiService } = require('../src/services/documentService');
+const { setAiService, setAiServiceLoader } = require('../src/services/documentService');
 const fixture = {
   analyzeDocument: async () => ({
     documentType: 'Property Tax Notice', title: 'Synthetic test notice', summary: 'Synthetic example only',
@@ -64,6 +64,28 @@ describe('Document Endpoints and Workflow', () => {
         }
       } finally {
         if (previous !== undefined) process.env.GEMINI_API_KEY = previous;
+        setAiService(fixture);
+      }
+    });
+
+    it('fails closed if provider initialization rejects before a request is made', async () => {
+      const previous = process.env.GEMINI_API_KEY;
+      process.env.GEMINI_API_KEY = 'synthetic-test-only';
+      let initialized = 0;
+      setAiServiceLoader(async () => { initialized += 1; throw new Error('synthetic loader failure'); });
+      try {
+        const failure = await request(app).post('/api/documents/analyze')
+          .set('Authorization', `Bearer ${user1Token}`).field('language', 'en')
+          .attach('file', Buffer.from('%PDF-1.4 synthetic'), { filename: 'synthetic.pdf', contentType: 'application/pdf' });
+        assert.equal(initialized, 1);
+        assert.equal(failure.status, 503);
+        assert.match(failure.body.error, /unavailable/);
+        assert.doesNotMatch(failure.body.error, /synthetic loader failure/);
+        const history = await request(app).get('/api/documents').set('Authorization', `Bearer ${user1Token}`);
+        assert.deepEqual(history.body.documents, []);
+      } finally {
+        if (previous === undefined) delete process.env.GEMINI_API_KEY;
+        else process.env.GEMINI_API_KEY = previous;
         setAiService(fixture);
       }
     });
