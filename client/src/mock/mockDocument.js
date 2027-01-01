@@ -174,7 +174,7 @@ export function saveStoredMockDocuments(docs) {
 export function mockAnalyzeDocument(file, language = "en") {
   const docs = getStoredMockDocuments();
   const id = `mock-${Date.now()}`;
-  const fileName = file?.name || "uploaded-document.pdf";
+  const fileName = "fictional-example.pdf";
 
   // Provide language-tuned response
   let title = "Government Welfare & Verification Notice";

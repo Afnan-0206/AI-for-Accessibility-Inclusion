@@ -11,18 +11,8 @@ const DEFAULT_API_URL = 'http://localhost:5000/api';
 const rawApiUrl = (import.meta.env.VITE_API_URL || DEFAULT_API_URL).trim().replace(/\/+$/, '');
 export const API_BASE_URL = rawApiUrl.endsWith('/api') ? rawApiUrl : `${rawApiUrl}/api`;
 
-// Mock mode toggle:
-// 1. Explicit VITE_USE_MOCK setting wins: 'true' -> mock, 'false' -> live API.
-// 2. Otherwise: if a custom VITE_API_URL is configured (e.g. Render production URL), use the live API.
-// 3. Fallback: if no custom backend URL is supplied, default to mock mode so preview demos never crash.
-export const USE_MOCK =
-  import.meta.env.VITE_USE_MOCK !== undefined
-    ? import.meta.env.VITE_USE_MOCK === 'true'
-    : Boolean(
-        !import.meta.env.VITE_API_URL ||
-        import.meta.env.VITE_API_URL.trim() === '' ||
-        import.meta.env.VITE_API_URL === DEFAULT_API_URL
-      );
+// Demo mode is an explicit deployment choice, never an implicit API fallback.
+export const USE_MOCK = import.meta.env.VITE_USE_MOCK === 'true';
 
 // Token storage key
 const TOKEN_KEY = 'samajh_auth_token';
@@ -219,7 +209,7 @@ export async function analyzeDocument(file, language = 'en') {
 
   try {
     const formData = new FormData();
-    formData.append('document', file);
+    formData.append('file', file);
     formData.append('language', language);
 
     const res = await api.post('/documents/analyze', formData, {

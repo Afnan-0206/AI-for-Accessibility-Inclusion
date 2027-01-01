@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
-import { getDocuments, deleteDocument } from '../api/client';
+import { getDocuments, deleteDocument, USE_MOCK } from '../api/client';
 import {
   FileText,
   Clock,
@@ -91,6 +91,7 @@ export default function HistoryPage() {
 
   return (
     <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12">
+      {USE_MOCK && <p role="note" className="mb-4 rounded border border-amber-300 bg-amber-50 p-4 text-amber-900">Fictional demo history. These examples are not verified analyses of uploaded documents.</p>}
       {/* Page Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-8">
         <div>

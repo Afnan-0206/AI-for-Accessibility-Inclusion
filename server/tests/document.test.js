@@ -7,6 +7,16 @@ process.env.JWT_SECRET = 'test_secret_key_samajh_backend_12345';
 
 const { mockSupabaseClient } = require('./testHelper');
 const app = require('../src/index');
+const { setAiService, setAiServiceLoader } = require('../src/services/documentService');
+const fixture = {
+  analyzeDocument: async () => ({
+    documentType: 'Property Tax Notice', title: 'Synthetic test notice', summary: 'Synthetic example only',
+    urgency: 'high', actions: ['Test action'], deadlines: ['Test deadline'],
+    documentsNeeded: [], amounts: [], warnings: []
+  }),
+  answerQuestion: async ({ language }) => ({ en: 'Test answer', kn: 'ಗಡುವು', hi: 'समय सीमा' })[language]
+};
+
 
 describe('Document Endpoints and Workflow', () => {
   let user1Token;
@@ -14,6 +24,7 @@ describe('Document Endpoints and Workflow', () => {
 
   beforeEach(async () => {
     mockSupabaseClient.reset();
+    setAiService(fixture);
 
     // Register User 1
     const res1 = await request(app)
@@ -37,6 +48,48 @@ describe('Document Endpoints and Workflow', () => {
   });
 
   describe('POST /api/documents/analyze (Upload & Analysis)', () => {
+    it('returns 503 without storing a document when analysis is unavailable or invalid', async () => {
+      const previous = process.env.GEMINI_API_KEY;
+      delete process.env.GEMINI_API_KEY;
+      try {
+        for (const service of [null, {}, { analyzeDocument: async () => { throw new Error('provider failure'); } }, { analyzeDocument: async () => ({ summary: 'invalid' }) }]) {
+          setAiService(service);
+          const res = await request(app).post('/api/documents/analyze')
+            .set('Authorization', `Bearer ${user1Token}`).field('language', 'kn')
+            .attach('file', Buffer.from('%PDF-1.4 synthetic fixture'), { filename: 'synthetic.pdf', contentType: 'application/pdf' });
+          assert.equal(res.status, 503);
+          assert.match(res.body.error, /ಲಭ್ಯವಿಲ್ಲ/);
+          const history = await request(app).get('/api/documents').set('Authorization', `Bearer ${user1Token}`);
+          assert.deepEqual(history.body.documents, []);
+        }
+      } finally {
+        if (previous !== undefined) process.env.GEMINI_API_KEY = previous;
+        setAiService(fixture);
+      }
+    });
+
+    it('fails closed if provider initialization rejects before a request is made', async () => {
+      const previous = process.env.GEMINI_API_KEY;
+      process.env.GEMINI_API_KEY = 'synthetic-test-only';
+      let initialized = 0;
+      setAiServiceLoader(async () => { initialized += 1; throw new Error('synthetic loader failure'); });
+      try {
+        const failure = await request(app).post('/api/documents/analyze')
+          .set('Authorization', `Bearer ${user1Token}`).field('language', 'en')
+          .attach('file', Buffer.from('%PDF-1.4 synthetic'), { filename: 'synthetic.pdf', contentType: 'application/pdf' });
+        assert.equal(initialized, 1);
+        assert.equal(failure.status, 503);
+        assert.match(failure.body.error, /unavailable/);
+        assert.doesNotMatch(failure.body.error, /synthetic loader failure/);
+        const history = await request(app).get('/api/documents').set('Authorization', `Bearer ${user1Token}`);
+        assert.deepEqual(history.body.documents, []);
+      } finally {
+        if (previous === undefined) delete process.env.GEMINI_API_KEY;
+        else process.env.GEMINI_API_KEY = previous;
+        setAiService(fixture);
+      }
+    });
+
     it('should upload and analyze a valid PDF document in Kannada', async () => {
       const res = await request(app)
         .post('/api/documents/analyze')
