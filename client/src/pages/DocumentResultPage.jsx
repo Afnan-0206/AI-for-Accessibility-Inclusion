@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useParams, Link } from 'react-router-dom';
-import { getDocument, askQuestion } from '../api/client';
+import { getDocument, askQuestion, USE_MOCK } from '../api/client';
 import useVoiceInput from '../hooks/useVoiceInput';
 import ReadAloudButton from '../components/ReadAloudButton';
 import {
@@ -181,6 +181,7 @@ export default function DocumentResultPage() {
 
   return (
     <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12 space-y-8">
+      {USE_MOCK && <p role="note" className="rounded border border-amber-300 bg-amber-50 p-4 text-amber-900">Fictional demo result. This is not an analysis of an uploaded document or advice to act on.</p>}
       {/* Navigation Breadcrumb */}
       <div>
         <Link

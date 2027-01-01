@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
-import { analyzeDocument, getDocuments } from '../api/client';
+import { analyzeDocument, getDocuments, USE_MOCK } from '../api/client';
 import {
   Upload,
   Camera,
@@ -138,14 +138,9 @@ export default function DashboardPage() {
     }
 
     setErrorMessage('');
-    setAppState('uploading');
+    setAppState('analyzing');
 
     try {
-      // Transition to analyzing state for clear visibility
-      setTimeout(() => {
-        setAppState('analyzing');
-      }, 400);
-
       const result = await analyzeDocument(file, selectedLanguage);
       setAppState('successful');
 
@@ -166,6 +161,11 @@ export default function DashboardPage() {
     { code: 'en', name: 'English', label: 'English' },
   ];
 
+  const statusText = {
+    en: 'Reading your document…',
+    hi: 'आपका दस्तावेज़ पढ़ रहे हैं…',
+    kn: 'ನಿಮ್ಮ ದಾಖಲೆ ಓದಲಾಗುತ್ತಿದೆ…'
+  }[selectedLanguage];
   const isProcessing = appState === 'uploading' || appState === 'analyzing';
 
   return (
@@ -184,10 +184,12 @@ export default function DashboardPage() {
         </p>
       </div>
 
+      {USE_MOCK && <p role="note" className="mb-4 rounded border border-amber-300 bg-amber-50 p-4 text-amber-900">Demo mode: only use synthetic example files. Results are fictional examples, not an analysis of your file.</p>}
+      <p className="mb-4 text-sm text-slate-600">Live mode sends document contents to the configured cloud AI provider. Successful summaries and filenames are stored in your account history; uploaded file bytes are processed in memory by this app.</p>
       {/* Accessible Live Status Announcement */}
-      <div className="sr-only" aria-live="polite" role="status">
+      <div className="sr-only" aria-live="polite" role="status" lang={selectedLanguage}>
         {appState === 'uploading' && 'Uploading your document, please wait.'}
-        {appState === 'analyzing' && 'Reading your document. Identifying actions and deadlines.'}
+        {appState === 'analyzing' && statusText}
         {appState === 'successful' && 'Document analysis complete. Loading your results.'}
         {appState === 'failed' && `Error: ${errorMessage}`}
       </div>
@@ -405,7 +407,7 @@ export default function DashboardPage() {
             ) : appState === 'analyzing' ? (
               <>
                 <div className="w-5 h-5 border-3 border-white border-t-transparent rounded-full animate-spin" />
-                <span>Reading your document…</span>
+                <span lang={selectedLanguage}>{statusText}</span>
               </>
             ) : (
               <>
